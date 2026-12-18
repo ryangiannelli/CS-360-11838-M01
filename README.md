@@ -1,2 +1,22 @@
 # CS-360-11838-M01
 Mobile Architecture and Programming
+
+### App requirements and goals
+The client needed an app that lets users track their daily weight and work toward a goal. The requirements were a login screen that also lets new users create an account, a SQLite database with tables for user logins, daily weights, and goal weights, a grid that shows every weight entry with its date, the ability to add, edit, and delete entries, a way to set a goal weight, and an SMS text alert when the user reaches that goal. I designed the app around three types of users, which are someone losing weight for health reasons, a lifter cutting or bulking toward a target weight, and someone maintaining their weight. All three need a fast way to log a weight and a goal the app tracks.
+
+### Screens and features
+The app has five screens, which are Login, Weight History, Add/Edit Weight, Goal Weight, and SMS Alerts. The Weight History screen is the home screen. It shows a summary card with the goal, the latest weight, and how far the user has to go, then a grid of entries with a delete button on each row. A floating action button adds a new weight, and tapping a row opens it for editing. Every other screen is one one tap away from home.
+
+I followed Android's design and accessibility guidelines throughout: touch targets of at least 48dp, readable color contrast, scalable text sizes, and content descriptions for icon buttons so screen readers can announce them. Small details were chosen to make the daily check-in quick, like defaulting the date to today and showing a numeric keyboard for weights. The app asks for SMS permission right after the user sets a goal, which is when the request makes sense, and it keeps working normally if the user says no. I think the design was successful because it stays simple and consistent, and the most common action, logging a weight, is always one tap away.
+
+### Approach
+The app was built over time, from a proposal to the UI to the database and SMS features all over 8 weeks. While building the UI, I left comments marking where real data would go later, which helped connect the screens to the database later. I kept all database work in one `DatabaseHelper` class and all SMS logic in a small `SmsHelper` class, so each screen's code stayed focused on its own job. The logged-in user's ID is passed between screens so each user only sees their own data, and the grid reloads from the database whenever the screen appears. I also used clear names and in-line comments so the code is easy for someone else to follow. Separating responsibilities and building in layers is an approach I can use on any future project.
+
+### Testing
+I tested on the Android Emulator after every change. I worked through a checklist covering every requirement, which were creating accounts, rejecting wrong passwords, adding, editing, and deleting entries, closing and reopening the app to confirm the data persisted, and creating a second user to make sure accounts stayed separate. I tested both SMS permission paths, allowing and denying, to confirm the app worked no matter the choice. Android Studio's Database Inspector let me watch the tables update in real time. Testing caught problems early, such as a file name that didn't match its class name and an emulator running the newest Android version that wouldn't come online, which I solved by creating a Pixel 8 emulator. 
+
+### Innovating
+The biggest challenge was the goal alert. A simple check for whether the weight went down would only work for users trying to lose weight, but a lifter's goal might be higher than their current weight. My solution compares each new weight to the previous one and only sends the alert when the user reaches or crosses the goal in the direction they are moving. This works for losing or gaining weight, and it only sends the alert once instead of every day after the goal is reached.
+
+### Area of greatest success
+I was most successful with the database layer. It stores every user's data persistently, supports full create, read, update, and delete operations, and keeps each user's entries separate. Passwords are never stored as plain text. The app saves a salted hash using Android's built-in cryptography, so even someone who opened the database could not read anyone's password. This part of the project brought together what I've learned about databases and security across my coursework.
